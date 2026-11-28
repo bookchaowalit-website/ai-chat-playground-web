@@ -37,7 +37,7 @@ Sources: `app/api/compare/route.ts`, `lib/compareHandler.ts`, `lib/access.ts`, `
 - counter ใช้ Upstash/Vercel KV เมื่อมี env ที่เกี่ยวข้อง ไม่เช่นนั้นเป็น memory ต่อ instance (best-effort); ใน production ตั้ง KV แล้วหรือไม่ [ต้องยืนยัน]
 - production มี provider key, model id และ `COMPARE_ACCESS_TOKEN` ตั้งไว้หรือไม่ [ต้องยืนยัน] (`PRODUCT.md`: ผู้เยี่ยมชมเห็น demo)
 - CI (`ci.yml`) ไม่มีขั้น deploy; deploy เป็นอีกเส้นทางหนึ่ง
-- deploy: Vercel project `bookchaowalit-chat-playground-frontend` มี Git link ไป GitHub repo นี้ production branch `main` จึง push เข้า `main` แล้ว deploy (ตรวจผ่าน Vercel API 2026-11-28; owner action D9 ปิดแล้ว) เป็นเส้นทางแยกจาก `ci.yml`; production ตอนนี้ = `main` HEAD b980fcb ซึ่ง deploy ล่าสุดทำผ่าน Vercel CLI
+- deploy: Vercel project `bookchaowalit-chat-playground-frontend` มี Git link ไป GitHub repo นี้ production branch `main` จึง push เข้า `main` แล้ว deploy (ตรวจผ่าน Vercel API 2026-11-28; owner action D9 ปิดแล้ว) เป็นเส้นทางแยกจาก `ci.yml`; production ตอนนี้ = `main` HEAD b980fcb ซึ่ง deploy ล่าสุดผ่าน Vercel Git
 - error ฝั่งเว็บและ server ไป Sentry เมื่อตั้ง `NEXT_PUBLIC_SENTRY_DSN` (ตั้งแล้วตาม `PRODUCT.md`)
 
 ## To-Be (`docs/UPGRADE-PLAN.md` §Backlog และ `PRODUCT.md`)
