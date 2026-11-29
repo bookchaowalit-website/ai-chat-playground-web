@@ -35,10 +35,8 @@ answered by different providers.
 ## Live URL and deploy state
 
 - Live: https://chat-playground.bookchaowalit.com (HTTP 200 on 2026-10-23).
-- The Vercel project `bookchaowalit-chat-playground-frontend` is deployed only by CLI. Last production deployment:
-  2026-10-23 11:44 ICT, CLI (the CVE patch). This L2 pass is not live yet: Vercel's daily deployment limit was reached
-  on 2026-10-23 and the coordinator deploys the latest green `main` later. The Git link names the old repository
-  `bookchaowalit/bookchaowalit-chat-playground-frontend`, so a push to `main` does not deploy (owner action D9).
+- The Vercel project `bookchaowalit-chat-playground-frontend` is Git-linked to `bookchaowalit-website/ai-chat-playground-web`, production branch `main`, so a push to `main` starts a production deploy (production updates once the build succeeds)
+  (verified 2026-11-28 via the Vercel API); production was at `main` HEAD b980fcb (a Vercel CLI redeploy) on that date; on 2026-11-29 the Git link deployed `main` HEAD b66add5. CI and the Vercel deploy run separately.
 - `NEXT_PUBLIC_SENTRY_DSN` is set on the Vercel project (Sentry project `ai-chat-playground-web`, org
   `personal-yu0`).
 
