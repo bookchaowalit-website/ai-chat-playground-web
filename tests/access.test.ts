@@ -64,6 +64,8 @@ describe("POST /api/compare access gate", () => {
     assert.equal(results.mode, "demo");
     assert.equal(results.results.length, 3);
     assert.ok(results.results.every((r) => r.demo === true && r.text.length > 0));
+    // Nothing is waited on, so each demo lane reports 0 ms, the time the page's first-load sample shows.
+    assert.ok((results.results as { ms?: number }[]).every((r) => r.ms === 0));
   });
 
   it("never calls a provider for a wrong token", async () => {
@@ -101,5 +103,18 @@ describe("GET /api/compare catalogue", () => {
   it("reports live mode for the access token", () => {
     const body = catalogResponse(headers({ authorization: `Bearer ${TOKEN}` }), LIVE_ENV, buildCatalog(LIVE_ENV));
     assert.equal(body.mode, "live");
+  });
+});
+
+describe("first-load sample", () => {
+  it("is exactly what demo mode returns for the sample prompt (text and time)", async () => {
+    const { SAMPLE_PROMPT, SAMPLE_RESULTS } = await import("../lib/demo.ts");
+    const { deps: d } = deps(LIVE_ENV);
+    const res = await handleCompare({ prompt: SAMPLE_PROMPT, modelIds: ["openai", "anthropic", "google"] }, headers(), d);
+    const body = res.body as { results: { modelId: string; text: string; ms: number; demo: boolean }[] };
+    assert.deepEqual(
+      SAMPLE_RESULTS.map(({ modelId, text, ms, demo }) => ({ modelId, text, ms, demo })),
+      body.results.map(({ modelId, text, ms, demo }) => ({ modelId, text, ms, demo })),
+    );
   });
 });

@@ -18,7 +18,7 @@ html, body { margin: 0; background: var(--as-bg); }
 .mb-callout code { font-size: 14px; overflow-wrap: anywhere; }
 .mb-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--as-red-bg); color: var(--as-red); font-size: 15px; }
 .mb-key { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
-.mb-run { justify-self: start; }
+.mb-run { flex: 0 0 auto; }
 /* Disabled is not exempt from being readable: grey text on the selected tint is 6.5:1 (light) / 8.3:1 (dark). */
 .as-button:disabled { opacity: 1; background: var(--as-selected); color: var(--as-grey); }
 .mb-results { margin-top: 32px; }
@@ -31,7 +31,7 @@ html, body { margin: 0; background: var(--as-bg); }
 .mb-empty p { margin: 0; max-width: 46ch; }
 .mb-example { width: min(420px, 100%); padding: 12px 14px; border: 1px dashed var(--as-field-line); border-radius: 12px; color: var(--as-muted); font-size: 14px; line-height: 1.5; text-align: left; }
 .mb-example b { display: block; margin-bottom: 2px; color: var(--as-fg); font-size: 14px; }
-@media (max-width: 520px) { .mb-key { grid-template-columns: 1fr; } .mb-run { justify-self: stretch; } }
+@media (max-width: 520px) { .mb-key { grid-template-columns: 1fr; } .mb-run { flex: 1 1 100%; } }
 @media (forced-colors: active) { .mb-callout, .mb-error, .mb-example { border: 1px solid CanvasText; } }
 /* App-local override of the shell check (app-shell.css stays byte-identical): forced colors keeps the
    white SVG tick but replaces the blue fill, so the chosen lane looked unchosen. Draw the tick in
@@ -41,4 +41,18 @@ html, body { margin: 0; background: var(--as-bg); }
   .as-check input:checked + span { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
   .as-check input:checked + span::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid HighlightText; border-width: 0 3px 3px 0; transform: rotate(45deg); }
   .as-check:has(input:focus-visible) span { outline-color: CanvasText; }
+}
+/* Run sits right under the prompt as the one filled button; when it cannot be pressed the reason is beside it. */
+.mb-run-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.mb-run-reason { line-height: 1.4; }
+.mb-results .as-section-title .as-pill { margin-left: 8px; vertical-align: middle; }
+.mb-sample-note { margin: 8px 0 12px; line-height: 1.5; }
+/* Comparing reads best side by side: on desktop the answers use the full width, one column per lane;
+   the intro, composer and note keep the 760px reading column. Narrow screens stack the lanes. */
+@media (min-width: 1024px) {
+  .mb-page { width: min(1184px, 100%); }
+  .mb-page > :not(.mb-results) { max-width: 696px; margin-inline: auto; }
+  .mb-answers { display: grid; grid-template-columns: repeat(var(--mb-cols, 3), minmax(0, 1fr)); gap: 16px; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+  .mb-answers .mb-answer { border: 1px solid var(--as-line); border-radius: 18px; background: var(--as-surface); box-shadow: var(--as-shadow); }
+  .mb-answers .as-row + .as-row { border-top: 1px solid var(--as-line); }
 }

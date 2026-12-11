@@ -1,8 +1,9 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AppFoot, AppTop, Pill, type Tone } from "@/components/app-shell";
 import { MAX_PROMPT_CHARS, hasVisibleText } from "@/lib/compare";
+import { SAMPLE_PROMPT, SAMPLE_RESULTS } from "@/lib/demo";
 
 interface ModelStatus {
   id: string;
@@ -55,20 +56,24 @@ interface CompareResult {
   ms?: number;
 }
 
-const SAMPLE_PROMPT = "Explain one trade-off in designing a calm developer tool.";
 const SOURCE = "https://github.com/bookchaowalit-website/ai-chat-playground-web";
 
 function resultTag(result: CompareResult): { tone: Tone; text: string } {
   if (result.error) return { tone: "red", text: "Error" };
-  if (result.demo) return { tone: "amber", text: "Demo, no model called" };
+  // The demo badge and notice box say once that no model is called (the answer text says it too),
+  // so a demo lane shows only its time, in grey rather than the green of a real answer.
+  if (result.demo) return { tone: "grey", text: (result.ms ?? 0) + " ms" };
   return { tone: "green", text: result.ms !== undefined ? result.ms + " ms" : "Answered" };
 }
 
 export default function Home() {
   const [models, setModels] = useState<ModelStatus[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [prompt, setPrompt] = useState("");
+  // First visit opens on the sample prompt with its demo answers already in the lanes.
+  const [prompt, setPrompt] = useState(SAMPLE_PROMPT);
   const [results, setResults] = useState<CompareResult[]>([]);
+  // The sample stays until a run, an unlock or an edit of the prompt replaces it.
+  const [sample, setSample] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [mode, setMode] = useState<AccessMode>("demo");
@@ -124,6 +129,7 @@ export default function Home() {
     if (nextMode === "live") {
       // Demo lanes from before the unlock must not read as live answers.
       setResults([]);
+      setSample(false);
       setAccessKey(key);
       storeKey(key);
       setKeyDraft("");
@@ -157,6 +163,7 @@ export default function Home() {
     setLoading(true);
     setError("");
     setResults([]);
+    setSample(false);
     try {
       const response = await fetch("/api/compare", {
         method: "POST",
@@ -192,19 +199,29 @@ export default function Home() {
 
   const laneState = (model: ModelStatus): { tone: Tone; text: string } => {
     const on = selected.has(model.id);
-    if (isDemo) return { tone: on ? "amber" : "grey", text: on ? "Demo, selected" : "Demo" };
+    if (isDemo) return { tone: on ? "green" : "grey", text: on ? "Selected" : "Not selected" };
     if (!model.configured) return { tone: "grey", text: STATUS_LABEL[model.status] ?? "Unavailable" };
     return { tone: on ? "green" : "grey", text: on ? "Selected" : "Available" };
   };
 
   const canRun = hasVisibleText(prompt) && selected.size > 0 && !loading;
+  // Say why Run cannot be pressed instead of leaving a grey button to explain itself.
+  const runBlocked = loading ? ""
+    : !hasVisibleText(prompt) ? "Type a question first."
+    : models.length === 0 ? "Waiting for the model list…"
+    : selected.size === 0 ? "Pick at least one model lane."
+    : "";
+  // Demo output only: live mode never shows the sample, and an edited prompt no longer matches it.
+  const showSample = sample && isDemo && prompt === SAMPLE_PROMPT;
+  const shown: CompareResult[] = showSample ? SAMPLE_RESULTS : results;
+  const runDescribedBy = [runBlocked ? "run-reason" : "", isDemo ? "" : "run-note"].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="as">
       <a className="as-skip" href="#bench">Skip to the bench</a>
       <AppTop name="Model Bench" tagline="Compare AI responses" />
 
-      <main className="as-page" id="bench" tabIndex={-1}>
+      <main className="as-page mb-page" id="bench" tabIndex={-1}>
         <div className="as-intro">
           <p className="as-eyebrow">One prompt, parallel answers</p>
           <h1>Compare the same thought across the stack.</h1>
@@ -222,6 +239,15 @@ export default function Home() {
             <button type="button" className="as-plain" onClick={pickSample}>Use a sample</button>
             <span className="mb-count" id="prompt-count">{prompt.length} / {MAX_PROMPT_CHARS} characters</span>
           </div>
+          <div className="mb-run-row">
+            <button className="as-button mb-run" type="button" onClick={() => void runCompare(prompt)} disabled={!canRun} aria-describedby={runDescribedBy}>
+              {loading ? "Reading lanes…" : "Run comparison"}
+            </button>
+            {runBlocked ? <span className="mb-count mb-run-reason" id="run-reason">{runBlocked}</span> : null}
+          </div>
+          {isDemo ? null : (
+            <p className="mb-count" id="run-note">Run comparison sends this prompt to the provider of each selected lane and spends provider credit.</p>
+          )}
 
           <fieldset className="mb-lanes">
             <legend>Model lanes {models.length ? <span className="mb-count">({models.length})</span> : null}</legend>
@@ -272,29 +298,24 @@ export default function Home() {
             <p className="mb-callout"><strong>No provider is configured.</strong> Set a provider key and its model id (for example <code>ANTHROPIC_API_KEY</code> + <code>ANTHROPIC_MODEL_ID</code>) on the deployment to enable live comparison. Until then no lane calls a model.</p>
           ) : null}
           {error ? <p className="mb-error" role="alert">{error}</p> : null}
-          {isDemo ? null : (
-            <p className="mb-count" id="run-note">Run comparison sends this prompt to the provider of each selected lane and spends provider credit.</p>
-          )}
-          <button className="as-button mb-run" type="button" onClick={() => void runCompare(prompt)} disabled={!canRun} aria-describedby={isDemo ? undefined : "run-note"}>
-            {loading ? "Reading lanes…" : "Run comparison"}
-          </button>
         </section>
 
         <section className="mb-results" aria-labelledby="readout-heading" aria-busy={loading}>
           <div className="as-section-head">
-            <h2 className="as-section-title" id="readout-heading">Answers</h2>
-            <span className="mb-count" aria-live="polite">{loading ? "Reading lanes…" : results.length ? results.length + " returned" : "None yet"}</span>
+            <h2 className="as-section-title" id="readout-heading">Answers {showSample ? <Pill tone="amber">Sample</Pill> : null}</h2>
+            <span className="mb-count" aria-live="polite">{loading ? "Reading lanes…" : showSample ? shown.length + " sample answers" : results.length ? results.length + " returned" : "None yet"}</span>
           </div>
-          {results.length === 0 ? (
+          {showSample ? <p className="mb-count mb-sample-note">What demo mode returns for the sample prompt above. Edit the prompt or run a comparison to replace it.</p> : null}
+          {shown.length === 0 ? (
             <div className="as-list as-empty mb-empty">
               <strong>No answers yet</strong>
-              <p>Run a comparison and each selected model’s answer appears here in its own lane, with its response time.{isDemo ? " In demo mode the lanes say plainly that no model was called." : ""}</p>
+              <p>Run a comparison and each selected model’s answer appears here in its own lane, with its response time.</p>
               <div className="mb-example" aria-hidden="true"><b>Example lane</b>Provider · model id, then the answer text and how long it took.</div>
               <button type="button" className="as-plain" onClick={runSample} disabled={selected.size === 0 || loading}>{isDemo ? "Try the sample prompt" : "Use the sample prompt"}</button>
             </div>
           ) : (
-            <ul className="as-list">
-              {results.map((result) => {
+            <ul className="as-list mb-answers" style={{ "--mb-cols": Math.min(shown.length, 3) } as CSSProperties}>
+              {shown.map((result) => {
                 const tag = resultTag(result);
                 return (
                   <li className="as-row mb-answer" key={result.modelId}>
@@ -307,7 +328,7 @@ export default function Home() {
           )}
         </section>
 
-        <p className="as-note">Model comparison is a reading aid, not a benchmark claim. Provider keys stay on the server; a live run sends your prompt to each selected model’s provider and shows its answer here. Demo runs call no model.</p>
+        <p className="as-note">Model comparison is a reading aid, not a benchmark claim. Provider keys stay on the server; a live run sends your prompt to each selected model’s provider and shows its answer here.</p>
       </main>
       <AppFoot source={SOURCE} />
     </div>

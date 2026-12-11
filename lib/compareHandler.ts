@@ -1,5 +1,6 @@
 import { accessMode } from "./access.ts";
 import { clientKey, summarizeError, validateCompareRequest } from "./compare.ts";
+import { DEMO_MS, demoText as sharedDemoText } from "./demo.ts";
 import { describeModel, isConfigured, type ModelDef } from "./models.ts";
 import { checkCompareLimits, parseDailyCap, type CounterStore } from "./rateLimit.ts";
 
@@ -26,12 +27,7 @@ export function catalogResponse(headers: Headers, env: Env, catalog: ModelDef[])
 
 /** A clearly labelled stand-in answer; no provider is called and no key is used. */
 export function demoText(def: ModelDef, prompt: string): string {
-  const words = prompt.split(/\s+/).filter(Boolean).length;
-  return (
-    `Demo lane: no ${def.label.split(" · ")[0]} model was called. ` +
-    `Your prompt (${words} words, ${prompt.length} characters) would be sent to this lane in live mode. ` +
-    "Live comparisons need the bench access key."
-  );
+  return sharedDemoText(def.label.split(" · ")[0], prompt);
 }
 
 export async function handleCompare(body: unknown, headers: Headers, deps: CompareDeps): Promise<HandlerResponse> {
@@ -42,7 +38,7 @@ export async function handleCompare(body: unknown, headers: Headers, deps: Compa
     const { prompt, modelIds } = validation.value;
     const results = deps.catalog
       .filter((m) => modelIds.includes(m.id))
-      .map((def) => ({ modelId: def.id, label: def.label, configured: false as const, demo: true as const, text: demoText(def, prompt) }));
+      .map((def) => ({ modelId: def.id, label: def.label, configured: false as const, demo: true as const, text: demoText(def, prompt), ms: DEMO_MS }));
     return { status: 200, body: { mode: "demo", results } };
   }
 
