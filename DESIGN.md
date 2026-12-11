@@ -20,11 +20,29 @@ bubbles, and each lane is announced by a scoreboard plate.
   in that colour with a dark mark.
 - **Signature: scoreboard plates and chat bubbles.** Each answer opens with a dark plate: a 4px bar in the lane
   colour, the lane name in upper-case plate type in that colour, the time as a square counter. The answer sits
-  under it as a chat bubble with a small tail. The top bar ends in a three-lane stripe, and faint lane lines run
-  down the page.
+  under it as a chat bubble with a small tail. (Round 2 replaced the three-lane stripe and lane lines, see below.)
 - **Floor.** Solid console card (2px edge) instead of a floating shadow card; 3px gold focus ring; 44px tap
   targets; no horizontal scroll at 320/375; nothing animates. In forced colours the plate bar, bubble and lane
   stripe become system-colour edges and the chosen-lane tick stays in Highlight colours.
+
+## Round 2 (2026-12-11): the arena chrome
+
+The reviewer found the bench still read as a generic dark form page and that its three-colour strip under the
+header matched polyglot and sentiment. Model Bench is now the one dark site of those three (polyglot moved to a
+daylight stadium, sentiment to a white litmus lab), and its chrome is its own:
+
+- **Top bar = scoreboard:** the plate colour with an unlit LED dot grid, a gold double rule along its foot (the
+  multicolour strip is gone), the name in gold Chakra Petch caps, and a mark of two speech bubbles facing each
+  other across a dashed centre line (CSS background SVG, so the shared `app-shell.tsx` stays byte-identical). The
+  hub link is a gold-edged plate.
+- **Shape language: chamfered console plates.** The prompt console has cut corners with gold corner brackets; each
+  answer plate has two cut corners; the answers sit together in a scoreboard housing (dot-grid plate, gold rule on
+  top, one bay per lane). Only boxes that never take focus are clipped, so no focus ring is cut.
+- **Floodlights:** two soft lights from the top corners replace the lane lines down the page.
+- **Footer = the scoreboard's lower housing:** full width, dot grid, gold double rule on top, the four links as
+  small plates, centred.
+- Gold `#ffcc4d` on the plate `#120a18` is 12.9:1; footer link text `#f7eefb` on the plate 17.2:1, its
+  `#9a82ad` edge 5.7:1. Forced colours: the console gets a plain 2px edge and no clipping.
 
 The notes below describe the page structure and still apply; where they mention Geist or the shell look, the
 identity above replaces them.

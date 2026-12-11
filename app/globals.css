@@ -63,7 +63,9 @@ html, body { margin: 0; background: var(--as-bg); }
 .mb-back { display: inline-flex; align-items: center; min-height: 44px; }
 
 /*
- * Model Bench identity (2026-12-11): the model arena. A dark plum night arena (one theme: the bench always opens
+ * Model Bench identity (2026-12-11, round 2 2026-12-11): the model arena. Round 2: a dot-matrix scoreboard top bar with a
+ * gold double rule and a two-bubble mark (no multicolour strip), chamfered console plates with gold corner brackets,
+ * floodlights instead of lane lines, and a scoreboard-housing footer. A dark plum night arena (one theme: the bench always opens
  * dark), every model lane in its own colour, answers as chat bubbles, and lane headers like scoreboard plates.
  * Chakra Petch (squared, scoreboard) for titles and plates over Atkinson Hyperlegible Next for reading.
  * Only shell tokens are re-set; app-shell.css stays byte-identical. Contrast (WCAG):
@@ -82,22 +84,26 @@ html, body { margin: 0; background: var(--as-bg); }
   --as-green: #7ee8a8; --as-green-bg: #12301f; --as-amber: #ffd479; --as-amber-bg: #3a2a0a;
   --as-grey: #ddd0e6; --as-grey-bg: #36224a; --as-red: #ffa3a3; --as-red-bg: #3d1620;
   --as-shadow: none;
-  --mb-plate: #120a18; --mb-bubble: #33204a;
+  --mb-plate: #120a18; --mb-bubble: #33204a; --mb-gold: #ffcc4d;
   --mb-lane-a: #4fd1c5; --mb-lane-b: #ff8f6b; --mb-lane-c: #a3b0ff; --mb-lane-x: #ffcc4d;
 }
-/* Arena floor: faint lane lines down the page. */
-.as { background-image: repeating-linear-gradient(90deg, transparent 0 159px, rgb(255 255 255 / 2.5%) 159px 160px); }
+/* Arena at night: two soft floodlights from the top corners instead of the old lane lines. */
+.as { background-image: radial-gradient(ellipse 60% 420px at 12% -60px, rgb(255 204 77 / 9%), transparent 70%), radial-gradient(ellipse 60% 420px at 88% -60px, rgb(242 169 255 / 8%), transparent 70%); background-repeat: no-repeat; }
 [data-lane] { --lane: var(--mb-lane-x); }
 [data-lane="openai"] { --lane: var(--mb-lane-a); }
 [data-lane="anthropic"] { --lane: var(--mb-lane-b); }
 [data-lane="google"] { --lane: var(--mb-lane-c); }
 
-/* Top bar: a plate with a three-lane stripe along its bottom edge. */
-.as-top { background: color-mix(in srgb, var(--mb-plate) 94%, transparent); border-bottom: 0; }
-.as-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--mb-lane-a) 0 33.4%, var(--mb-lane-b) 33.4% 66.7%, var(--mb-lane-c) 66.7% 100%); }
-.as-brand { font-family: var(--mb-plate-font); font-size: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.as-brand small { font-family: var(--as-font); letter-spacing: 0; text-transform: none; }
-.as-top nav a { border-radius: 8px; }
+/* Top bar: the arena scoreboard. An unlit LED dot grid on the plate, a gold double rule along its foot (no
+   multicolour strip), and a mark of two speech bubbles facing each other before the name. */
+.as-top { border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; min-height: 64px;
+  background: radial-gradient(circle, rgb(255 255 255 / 7%) 0 1px, transparent 1.5px) 0 0 / 6px 6px, var(--mb-plate); }
+.as-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-top: 2px solid var(--mb-gold); border-bottom: 1px solid var(--mb-gold); }
+.as-brand { align-items: center; color: var(--mb-gold); font-family: var(--mb-plate-font); font-size: 21px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.as-brand::before { content: ""; flex: none; width: 40px; height: 28px; margin-right: 2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M2 3h15v11H8l-4 4v-4H2z' fill='%234fd1c5'/%3E%3Cpath d='M38 10H23v11h9l4 4v-4h2z' fill='%23ff8f6b'/%3E%3Cpath d='M19 1v26' stroke='%23ffcc4d' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.as-brand small { color: var(--as-muted); font-family: var(--as-font); letter-spacing: 0; text-transform: none; }
+.as-top nav a { border: 2px solid var(--mb-gold); border-radius: 2px; color: var(--mb-gold); font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.as-top nav a:hover { background: var(--mb-gold); color: #241400; }
 
 /* Intro: arena title in the plate face. */
 .as-eyebrow { color: var(--as-accent); font-family: var(--mb-plate-font); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
@@ -106,9 +112,15 @@ html, body { margin: 0; background: var(--as-bg); }
 .mb-panel h2, .as-section-title { font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 
 /* Composer: a solid console, no floating shadow. */
-.as-composer { border: 2px solid var(--as-line); border-radius: 14px; }
+/* Shape language: chamfered console plates (cut corners, like a scoreboard housing) with gold corner brackets.
+   Only non-focusable boxes are clipped, so no focus ring is ever cut. */
+.as-composer { position: relative; padding: 20px; border: 0; border-radius: 0; background: var(--as-surface);
+  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); }
+.as-composer::before, .as-composer::after { content: ""; position: absolute; width: 34px; height: 34px; pointer-events: none; }
+.as-composer::before { top: 0; left: 0; background: linear-gradient(135deg, var(--mb-gold) 0 27px, transparent 27px); clip-path: polygon(0 18px, 18px 0, 34px 0, 34px 3px, 19px 3px, 3px 19px, 3px 34px, 0 34px); }
+.as-composer::after { right: 0; bottom: 0; background: var(--mb-gold); clip-path: polygon(100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 calc(100% - 3px), calc(100% - 19px) calc(100% - 3px), calc(100% - 3px) calc(100% - 19px), calc(100% - 3px) 0, 100% 0); }
 .as-field textarea, .as-field input { border-radius: 10px; }
-.as-button { border-radius: 8px; color: #241400; font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.as-button { border-radius: 2px; color: #241400; font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .as-plain { border-radius: 8px; }
 .mb-callout { border-left: 4px solid var(--as-button); border-radius: 4px 12px 12px 4px; }
 
@@ -122,7 +134,8 @@ html, body { margin: 0; background: var(--as-bg); }
    counter) and the answer itself reads as a chat bubble from that lane. */
 .mb-answers { border: 0; background: transparent; }
 .mb-answers .as-row + .as-row { border-top: 0; }
-.mb-answer { display: block; padding: 0; margin-bottom: 16px; border-radius: 12px; background: var(--as-surface); overflow: hidden; }
+.mb-answer { display: block; padding: 0; margin-bottom: 16px; border-radius: 0; background: var(--as-surface); overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px)); }
 .mb-answer header { padding: 10px 14px; border-top: 4px solid var(--lane); background: var(--mb-plate); }
 .mb-answer h3 { color: var(--lane); font-family: var(--mb-plate-font); font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .mb-answer header .as-pill { min-width: 64px; justify-content: center; border-radius: 4px; font-family: var(--mb-plate-font); font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
@@ -130,17 +143,34 @@ html, body { margin: 0; background: var(--as-bg); }
 .mb-answer p::before { content: ""; position: absolute; left: -8px; top: 0; width: 10px; height: 12px; background: var(--mb-bubble); clip-path: polygon(0 0, 100% 0, 100% 100%); }
 .mb-answer p[data-error="true"] { background: var(--as-red-bg); }
 .mb-answer p[data-error="true"]::before { background: var(--as-red-bg); }
+/* The answers sit in the scoreboard housing: the same dot-grid plate as the top bar, gold rule on top, one bay per lane. */
+.mb-results .mb-answers { padding: 16px; background: linear-gradient(var(--mb-gold), var(--mb-gold)) 0 0 / 100% 2px no-repeat, radial-gradient(circle, rgb(255 255 255 / 7%) 0 1px, transparent 1.5px) 0 0 / 6px 6px, var(--mb-plate);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
+@media (max-width: 560px) { .mb-results .mb-answers { padding: 10px; } }
 @media (min-width: 1024px) {
   .mb-answers { gap: 20px; }
-  .mb-answers .mb-answer { margin: 0; border: 0; border-radius: 12px; background: var(--as-surface); }
+  .mb-answers .mb-answer { margin: 0; border: 0; border-radius: 0; background: var(--as-surface); }
 }
 .mb-example { border-style: dashed; border-width: 2px; }
-.as-foot { border-top: 2px solid var(--as-line); }
+/* Footer: the scoreboard's lower housing, full width, gold double rule on top, links as small gold-edged plates. */
+.as-foot { width: 100%; margin-top: 40px; padding: 24px max(clamp(16px, 4vw, 32px), calc((100% - 1120px) / 2 + 32px)) 36px; border-top: 0; gap: 10px 12px; justify-content: center;
+  background: linear-gradient(var(--mb-gold), var(--mb-gold)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--mb-gold), var(--mb-gold)) 0 5px / 100% 1px no-repeat,
+  radial-gradient(circle, rgb(255 255 255 / 7%) 0 1px, transparent 1.5px) 0 0 / 6px 6px, var(--mb-plate); }
+.as-foot a { padding: 0 14px; border: 1px solid var(--as-field-line); border-radius: 2px; color: var(--as-fg); font-family: var(--mb-plate-font); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.as-foot a:hover { border-color: var(--mb-gold); color: var(--mb-gold); text-decoration: none; }
 @media (forced-colors: active) {
-  .as-top::after { background: CanvasText; }
+  .as-top::after { border-color: CanvasText; }
+  .as-composer { border: 2px solid CanvasText; clip-path: none; }
+  .as-composer::before, .as-composer::after { display: none; }
+  .as-foot a, .as-top nav a { border-color: LinkText; }
   .mb-answer header { border-top-color: CanvasText; }
   .mb-answer p { border: 1px solid CanvasText; }
   .mb-lanes .as-row[data-lane] { box-shadow: none; border-left: 5px solid CanvasText; }
   /* Keep the system-colour tick from the block above: the lane fill must not win here. */
   .as-check input:checked + span { border-color: Highlight; background: Highlight; }
+}
+@media (max-width: 560px) {
+  .as-brand { min-width: 0; font-size: 16px; letter-spacing: .05em; }
+  .as-brand::before { width: 32px; height: 22px; }
+  .as-top nav a { padding: 0 10px; }
 }
