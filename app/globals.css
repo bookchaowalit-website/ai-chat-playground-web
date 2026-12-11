@@ -61,3 +61,86 @@ html, body { margin: 0; background: var(--as-bg); }
 }
 /* The not-found page: the way back is a 44px touch target. */
 .mb-back { display: inline-flex; align-items: center; min-height: 44px; }
+
+/*
+ * Model Bench identity (2026-12-11): the model arena. A dark plum night arena (one theme: the bench always opens
+ * dark), every model lane in its own colour, answers as chat bubbles, and lane headers like scoreboard plates.
+ * Chakra Petch (squared, scoreboard) for titles and plates over Atkinson Hyperlegible Next for reading.
+ * Only shell tokens are re-set; app-shell.css stays byte-identical. Contrast (WCAG):
+ * --as-fg 16.4:1 on --as-bg / 14.8:1 on --as-surface / 12.9:1 on a bubble / 17.2:1 on a plate;
+ * --as-muted 9.7:1 / 8.8:1 (7.4:1 on --as-selected); --as-accent 10.5:1 / 9.5:1; button text 11.9:1 on gold;
+ * --as-field-line 5.4:1 / 4.9:1; pills 8.3–9.9:1 on their tints. Lane colours on the card: teal 9.0:1,
+ * coral 7.5:1, periwinkle 8.2:1 (all over the 3:1 needed for stripes, ticks and plate edges).
+ */
+:root {
+  color-scheme: dark;
+  --as-font: var(--font-mb-body), "Segoe UI", system-ui, sans-serif;
+  --mb-plate-font: var(--font-mb-plate), "Segoe UI", system-ui, sans-serif;
+  --as-bg: #1a0f22; --as-surface: #261733; --as-fg: #f7eefb; --as-muted: #c8b5d4; --as-line: #3d2a4c; --as-field-line: #9a82ad;
+  --as-hover: rgb(255 255 255 / 6%); --as-selected: #36224a; --as-accent: #f2a9ff; --as-button: #ffcc4d; --as-button-hover: #ffd76f; --as-focus: #ffcc4d;
+  --as-danger: #ffa3a3;
+  --as-green: #7ee8a8; --as-green-bg: #12301f; --as-amber: #ffd479; --as-amber-bg: #3a2a0a;
+  --as-grey: #ddd0e6; --as-grey-bg: #36224a; --as-red: #ffa3a3; --as-red-bg: #3d1620;
+  --as-shadow: none;
+  --mb-plate: #120a18; --mb-bubble: #33204a;
+  --mb-lane-a: #4fd1c5; --mb-lane-b: #ff8f6b; --mb-lane-c: #a3b0ff; --mb-lane-x: #ffcc4d;
+}
+/* Arena floor: faint lane lines down the page. */
+.as { background-image: repeating-linear-gradient(90deg, transparent 0 159px, rgb(255 255 255 / 2.5%) 159px 160px); }
+[data-lane] { --lane: var(--mb-lane-x); }
+[data-lane="openai"] { --lane: var(--mb-lane-a); }
+[data-lane="anthropic"] { --lane: var(--mb-lane-b); }
+[data-lane="google"] { --lane: var(--mb-lane-c); }
+
+/* Top bar: a plate with a three-lane stripe along its bottom edge. */
+.as-top { background: color-mix(in srgb, var(--mb-plate) 94%, transparent); border-bottom: 0; }
+.as-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, var(--mb-lane-a) 0 33.4%, var(--mb-lane-b) 33.4% 66.7%, var(--mb-lane-c) 66.7% 100%); }
+.as-brand { font-family: var(--mb-plate-font); font-size: 19px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.as-brand small { font-family: var(--as-font); letter-spacing: 0; text-transform: none; }
+.as-top nav a { border-radius: 8px; }
+
+/* Intro: arena title in the plate face. */
+.as-eyebrow { color: var(--as-accent); font-family: var(--mb-plate-font); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+.as-intro h1 { font-family: var(--mb-plate-font); font-size: clamp(34px, 5.4vw, 54px); font-weight: 700; letter-spacing: -.01em; line-height: 1.04; }
+.as-pill { border-radius: 6px; }
+.mb-panel h2, .as-section-title { font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Composer: a solid console, no floating shadow. */
+.as-composer { border: 2px solid var(--as-line); border-radius: 14px; }
+.as-field textarea, .as-field input { border-radius: 10px; }
+.as-button { border-radius: 8px; color: #241400; font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.as-plain { border-radius: 8px; }
+.mb-callout { border-left: 4px solid var(--as-button); border-radius: 4px 12px 12px 4px; }
+
+/* Lanes: each model row carries its colour as a stripe, and its tick fills in that colour (dark tick, 7.5:1+). */
+.mb-lanes .as-list { border: 2px solid var(--as-line); border-radius: 12px; }
+.mb-lanes .as-row[data-lane] { box-shadow: inset 5px 0 0 var(--lane); }
+.as-check input:checked + span { border-color: var(--lane, var(--as-button)); background: var(--lane, var(--as-button)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120a18' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.mb-lane-text strong { font-family: var(--mb-plate-font); font-size: 17px; letter-spacing: .03em; }
+
+/* Signature: each answer opens with a scoreboard plate (lane colour on top, name in the plate face, time as a
+   counter) and the answer itself reads as a chat bubble from that lane. */
+.mb-answers { border: 0; background: transparent; }
+.mb-answers .as-row + .as-row { border-top: 0; }
+.mb-answer { display: block; padding: 0; margin-bottom: 16px; border-radius: 12px; background: var(--as-surface); overflow: hidden; }
+.mb-answer header { padding: 10px 14px; border-top: 4px solid var(--lane); background: var(--mb-plate); }
+.mb-answer h3 { color: var(--lane); font-family: var(--mb-plate-font); font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.mb-answer header .as-pill { min-width: 64px; justify-content: center; border-radius: 4px; font-family: var(--mb-plate-font); font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.mb-answer p { position: relative; margin: 16px 14px 16px 18px; padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: var(--mb-bubble); }
+.mb-answer p::before { content: ""; position: absolute; left: -8px; top: 0; width: 10px; height: 12px; background: var(--mb-bubble); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.mb-answer p[data-error="true"] { background: var(--as-red-bg); }
+.mb-answer p[data-error="true"]::before { background: var(--as-red-bg); }
+@media (min-width: 1024px) {
+  .mb-answers { gap: 20px; }
+  .mb-answers .mb-answer { margin: 0; border: 0; border-radius: 12px; background: var(--as-surface); }
+}
+.mb-example { border-style: dashed; border-width: 2px; }
+.as-foot { border-top: 2px solid var(--as-line); }
+@media (forced-colors: active) {
+  .as-top::after { background: CanvasText; }
+  .mb-answer header { border-top-color: CanvasText; }
+  .mb-answer p { border: 1px solid CanvasText; }
+  .mb-lanes .as-row[data-lane] { box-shadow: none; border-left: 5px solid CanvasText; }
+  /* Keep the system-colour tick from the block above: the lane fill must not win here. */
+  .as-check input:checked + span { border-color: Highlight; background: Highlight; }
+}

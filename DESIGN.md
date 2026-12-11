@@ -1,5 +1,35 @@
 # Model Bench — Design
 
+## Identity (2026-12-11): the model arena
+
+**One line:** a dark plum arena where every model runs in its own coloured lane, answers come back as chat
+bubbles, and each lane is announced by a scoreboard plate.
+
+- **Fonts** (`next/font`, variables on `<html>`): Chakra Petch 600/700, a squared scoreboard face, for the brand,
+  the page and section titles, lane names and the plates; Atkinson Hyperlegible Next for prompts, answers and
+  every other line you read. No Geist.
+- **One theme.** The bench always opens dark (`color-scheme: dark`); there is no light variant to keep in step.
+- **Palette** (shell tokens re-set at the end of `app/globals.css`): page `#1a0f22`, cards `#261733`, plates
+  `#120a18`, bubbles `#33204a`; text `#f7eefb` (16.4:1 on the page, 14.8:1 on a card, 12.9:1 in a bubble, 17.2:1
+  on a plate); muted `#c8b5d4` (9.7:1 / 8.8:1, 7.4:1 on the selected tint); lilac links `#f2a9ff` (10.5:1 /
+  9.5:1); the one filled button is gold `#ffcc4d` with dark text (11.9:1), which is also the focus ring
+  (11:1+ on the page); field edges `#9a82ad` (5.4:1 / 4.9:1); pills 8.3–9.9:1 on their tints.
+- **Lane colours** (not provider brand colours): first lane teal `#4fd1c5`, second coral `#ff8f6b`, third
+  periwinkle `#a3b0ff`, any other lane gold. On a card they measure 9.0:1, 7.5:1 and 8.2:1, well over the 3:1
+  that stripes, ticks and plate edges need. Each lane row carries its colour as a left stripe and its tick fills
+  in that colour with a dark mark.
+- **Signature: scoreboard plates and chat bubbles.** Each answer opens with a dark plate: a 4px bar in the lane
+  colour, the lane name in upper-case plate type in that colour, the time as a square counter. The answer sits
+  under it as a chat bubble with a small tail. The top bar ends in a three-lane stripe, and faint lane lines run
+  down the page.
+- **Floor.** Solid console card (2px edge) instead of a floating shadow card; 3px gold focus ring; 44px tap
+  targets; no horizontal scroll at 320/375; nothing animates. In forced colours the plate bar, bubble and lane
+  stripe become system-colour edges and the chosen-lane tick stays in Highlight colours.
+
+The notes below describe the page structure and still apply; where they mention Geist or the shell look, the
+identity above replaces them.
+
+
 Since 2026-11-19 the bench uses the shared **App shell** (see `APP-SHELL.md`; `app/app-shell.css` and
 `components/app-shell.tsx` are copied byte for byte from productivity-ideas-web). It replaced the earlier
 paper-and-ink "signal room" look, whose 9–11px mono labels, low-contrast muted text and placeholders, small
