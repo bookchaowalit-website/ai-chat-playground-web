@@ -45,11 +45,39 @@ afterEach(() => {
 });
 
 describe("demo bench", () => {
+  it("opens on the sample with its demo answers, without a request, and typing replaces it", async () => {
+    await mount(() => json({ mode: "demo", models: demoModels }));
+    expect(fetchMock.mock.calls.some((call) => call[1]?.method === "POST")).toBe(false);
+    expect($<HTMLTextAreaElement>("#prompt")!.value).toContain("calm developer tool");
+    expect(host.querySelectorAll(".mb-answer")).toHaveLength(3);
+    expect($(".mb-results .as-pill")!.textContent).toBe("Sample");
+    expect(host.textContent).toContain("3 sample answers");
+    expect(button("Run comparison").disabled).toBe(false);
+    expect($("#run-reason")).toBeNull();
+    type($<HTMLTextAreaElement>("#prompt")!, "My own question");
+    expect(host.querySelectorAll(".mb-answer")).toHaveLength(0);
+    expect(host.textContent).not.toContain("sample answers");
+    expect(host.textContent).toContain("No answers yet");
+  });
+
+  it("explains why Run cannot be pressed", async () => {
+    await mount(() => json({ mode: "demo", models: demoModels }));
+    type($<HTMLTextAreaElement>("#prompt")!, "   ");
+    expect(button("Run comparison").disabled).toBe(true);
+    expect($("#run-reason")!.textContent).toBe("Type a question first.");
+    expect(button("Run comparison").getAttribute("aria-describedby")).toBe("run-reason");
+    type($<HTMLTextAreaElement>("#prompt")!, "Hello");
+    for (const input of host.querySelectorAll<HTMLInputElement>(".as-check input")) await press(input);
+    expect($("#run-reason")!.textContent).toBe("Pick at least one model lane.");
+    expect(host.textContent).toContain("Not selected");
+  });
+
   it("arms every lane, keeps Run disabled without a prompt and shows labelled demo answers", async () => {
     await mount((url, init) => (init?.method === "POST"
-      ? json({ mode: "demo", results: [{ modelId: "openai", label: "OpenAI", configured: false, demo: true, text: "Demo lane: no OpenAI model was called." }] })
+      ? json({ mode: "demo", results: [{ modelId: "openai", label: "OpenAI", configured: false, demo: true, text: "Demo lane: no OpenAI model was called.", ms: 0 }] })
       : json({ mode: "demo", models: demoModels })));
     expect(host.querySelectorAll<HTMLInputElement>(".as-check input:checked")).toHaveLength(2);
+    type($<HTMLTextAreaElement>("#prompt")!, "");
     expect(button("Run comparison").disabled).toBe(true);
     await press(button("Use a sample"));
     expect($<HTMLTextAreaElement>("#prompt")!.value).toContain("calm developer tool");
@@ -57,12 +85,15 @@ describe("demo bench", () => {
     await press(button("Run comparison"));
     const body = JSON.parse(fetchMock.mock.calls[1][1].body);
     expect(body.modelIds).toEqual(["openai", "anthropic"]);
-    expect(host.textContent).toContain("Demo, no model called");
+    expect(host.textContent).toContain("Demo lane: no OpenAI model was called.");
+    expect($(".mb-answer .as-pill")!.textContent).toBe("0 ms");
+    expect(host.textContent).not.toContain("sample answers");
     expect(host.textContent).toContain("1 returned");
   });
 
   it("runs the sample from the empty state and toggles lanes off", async () => {
     await mount((url, init) => (init?.method === "POST" ? json({ error: "Too many requests." }, false) : json({ mode: "demo", models: demoModels })));
+    type($<HTMLTextAreaElement>("#prompt")!, "");
     const first = host.querySelector<HTMLInputElement>(".as-check input")!;
     await press(first);
     expect(first.checked).toBe(false);
@@ -94,6 +125,8 @@ describe("live bench", () => {
     await act(async () => { $("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
     await flush();
     expect(host.textContent).toContain("Live lanes open");
+    // Demo sample answers never sit under live lanes.
+    expect(host.querySelectorAll(".mb-answer")).toHaveLength(0);
     expect(sessionStorage.getItem("model-bench-access-key")).toBe("a-good-bench-key");
     const inputs = host.querySelectorAll<HTMLInputElement>(".as-check input");
     expect(inputs[0].disabled).toBe(true);
@@ -129,7 +162,7 @@ describe("live bench", () => {
       ? json({ mode: "demo", results: [] })
       : json({ mode: "demo", models: demoModels })));
     expect(host.textContent).toContain("Demo mode");
-    await press(button("Try the sample prompt"));
+    await press(button("Run comparison"));
     const post = fetchMock.mock.calls.find((call) => call[1]?.method === "POST")!;
     expect(post[1].headers.Authorization).toBeUndefined();
   });
