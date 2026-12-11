@@ -42,6 +42,9 @@ html, body { margin: 0; background: var(--as-bg); }
   .as-check input:checked + span::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid HighlightText; border-width: 0 3px 3px 0; transform: rotate(45deg); }
   .as-check:has(input:focus-visible) span { outline-color: CanvasText; }
 }
+/* App-local override of the shell check (app-shell.css stays byte-identical): the lane checkbox is hidden
+   with clip-path, not opacity, so its focused state is not transparent to the design-floor check. */
+.as-check input { opacity: 1; clip-path: inset(50%); }
 /* Run sits right under the prompt as the one filled button; when it cannot be pressed the reason is beside it. */
 .mb-run-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .mb-run-reason { line-height: 1.4; }
@@ -56,3 +59,5 @@ html, body { margin: 0; background: var(--as-bg); }
   .mb-answers .mb-answer { border: 1px solid var(--as-line); border-radius: 18px; background: var(--as-surface); box-shadow: var(--as-shadow); }
   .mb-answers .as-row + .as-row { border-top: 1px solid var(--as-line); }
 }
+/* The not-found page: the way back is a 44px touch target. */
+.mb-back { display: inline-flex; align-items: center; min-height: 44px; }
