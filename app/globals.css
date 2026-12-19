@@ -65,27 +65,50 @@ html, body { margin: 0; background: var(--as-bg); }
 /*
  * Model Bench identity (2026-12-11, round 2 2026-12-11): the model arena. Round 2: a dot-matrix scoreboard top bar with a
  * gold double rule and a two-bubble mark (no multicolour strip), chamfered console plates with gold corner brackets,
- * floodlights instead of lane lines, and a scoreboard-housing footer. A dark plum night arena (one theme: the bench always opens
- * dark), every model lane in its own colour, answers as chat bubbles, and lane headers like scoreboard plates.
+ * floodlights instead of lane lines, and a scoreboard-housing footer. A plum arena that follows the system theme (dark plum at night, pale plum by day; the scoreboard plates are dark
+ * in both), every model lane in its own colour, answers as chat bubbles, and lane headers like scoreboard plates.
  * Chakra Petch (squared, scoreboard) for titles and plates over Atkinson Hyperlegible Next for reading.
- * Only shell tokens are re-set; app-shell.css stays byte-identical. Contrast (WCAG):
+ * Only shell tokens are re-set; app-shell.css stays byte-identical. Contrast (WCAG), night theme:
  * --as-fg 16.4:1 on --as-bg / 14.8:1 on --as-surface / 12.9:1 on a bubble / 17.2:1 on a plate;
  * --as-muted 9.7:1 / 8.8:1 (7.4:1 on --as-selected); --as-accent 10.5:1 / 9.5:1; button text 11.9:1 on gold;
  * --as-field-line 5.4:1 / 4.9:1; pills 8.3–9.9:1 on their tints. Lane colours on the card: teal 9.0:1,
  * coral 7.5:1, periwinkle 8.2:1 (all over the 3:1 needed for stripes, ticks and plate edges).
+ * Day theme: --as-fg 15.4:1 on --as-bg / 17.5:1 on --as-surface / 14.3:1 on a bubble; --as-muted 6.9:1 / 7.9:1 (6.0:1 on
+ * --as-selected); --as-accent 6.6:1 / 7.5:1; white on --as-button 9.9:1; --as-field-line 4.2:1 / 4.8:1.
  */
 :root {
-  color-scheme: dark;
   --as-font: var(--font-mb-body), "Segoe UI", system-ui, sans-serif;
   --mb-plate-font: var(--font-mb-plate), "Segoe UI", system-ui, sans-serif;
-  --as-bg: #1a0f22; --as-surface: #261733; --as-fg: #f7eefb; --as-muted: #c8b5d4; --as-line: #3d2a4c; --as-field-line: #9a82ad;
-  --as-hover: rgb(255 255 255 / 6%); --as-selected: #36224a; --as-accent: #f2a9ff; --as-button: #ffcc4d; --as-button-hover: #ffd76f; --as-focus: #ffcc4d;
-  --as-danger: #ffa3a3;
+  /* Day arena (system light theme): pale plum page, white consoles, plum button. The scoreboard plates stay dark. */
+  --as-bg: #f6eefa; --as-surface: #ffffff; --as-fg: #24122f; --as-muted: #5e4a6c; --as-line: #d9c8e3; --as-field-line: #806a90;
+  --as-hover: rgb(0 0 0 / 5%); --as-selected: #eaddf2; --as-accent: #8a1fa3; --as-button: #6a1b86; --as-button-hover: #57136f; --as-focus: #6a1b86;
+  --as-shadow: none;
+  --mb-button-fg: #ffffff; --mb-bubble: #f0e4f7;
+  --mb-plate: #120a18; --mb-gold: #ffcc4d;
+  --mb-lane-a: #4fd1c5; --mb-lane-b: #ff8f6b; --mb-lane-c: #a3b0ff; --mb-lane-x: #ffcc4d;
+  /* Lane colours where they sit on a light card (stripe and tick): 5.5:1, 5.2:1, 6.3:1, 6.3:1 on white. */
+  --mb-row-a: #0f766e; --mb-row-b: #c2410c; --mb-row-c: #4353c9; --mb-row-x: #8a5300;
+  --mb-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
+}
+/* Night arena (system dark theme): the dark plum palette measured above. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --as-bg: #1a0f22; --as-surface: #261733; --as-fg: #f7eefb; --as-muted: #c8b5d4; --as-line: #3d2a4c; --as-field-line: #9a82ad;
+    --as-hover: rgb(255 255 255 / 6%); --as-selected: #36224a; --as-accent: #f2a9ff; --as-button: #ffcc4d; --as-button-hover: #ffd76f; --as-focus: #ffcc4d;
+    --as-danger: #ffa3a3;
+    --as-green: #7ee8a8; --as-green-bg: #12301f; --as-amber: #ffd479; --as-amber-bg: #3a2a0a;
+    --as-grey: #ddd0e6; --as-grey-bg: #36224a; --as-red: #ffa3a3; --as-red-bg: #3d1620;
+    --mb-button-fg: #241400; --mb-bubble: #33204a;
+    --mb-row-a: var(--mb-lane-a); --mb-row-b: var(--mb-lane-b); --mb-row-c: var(--mb-lane-c); --mb-row-x: var(--mb-lane-x);
+    --mb-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120a18' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E");
+  }
+}
+/* The scoreboard plates (top bar, answer plates, footer) are dark in both themes, so what sits on them reads the night tokens. */
+.as-top, .as-foot, .mb-answer header {
+  --as-fg: #f7eefb; --as-muted: #c8b5d4; --as-field-line: #9a82ad; --as-hover: rgb(255 255 255 / 6%); --as-focus: #ffcc4d;
   --as-green: #7ee8a8; --as-green-bg: #12301f; --as-amber: #ffd479; --as-amber-bg: #3a2a0a;
   --as-grey: #ddd0e6; --as-grey-bg: #36224a; --as-red: #ffa3a3; --as-red-bg: #3d1620;
-  --as-shadow: none;
-  --mb-plate: #120a18; --mb-bubble: #33204a; --mb-gold: #ffcc4d;
-  --mb-lane-a: #4fd1c5; --mb-lane-b: #ff8f6b; --mb-lane-c: #a3b0ff; --mb-lane-x: #ffcc4d;
+  color: var(--as-fg);
 }
 /* Arena at night: two soft floodlights from the top corners instead of the old lane lines. */
 .as { background-image: radial-gradient(ellipse 60% 420px at 12% -60px, rgb(255 204 77 / 9%), transparent 70%), radial-gradient(ellipse 60% 420px at 88% -60px, rgb(242 169 255 / 8%), transparent 70%); background-repeat: no-repeat; }
@@ -93,6 +116,10 @@ html, body { margin: 0; background: var(--as-bg); }
 [data-lane="openai"] { --lane: var(--mb-lane-a); }
 [data-lane="anthropic"] { --lane: var(--mb-lane-b); }
 [data-lane="google"] { --lane: var(--mb-lane-c); }
+.mb-lanes [data-lane] { --lane: var(--mb-row-x); }
+.mb-lanes [data-lane="openai"] { --lane: var(--mb-row-a); }
+.mb-lanes [data-lane="anthropic"] { --lane: var(--mb-row-b); }
+.mb-lanes [data-lane="google"] { --lane: var(--mb-row-c); }
 
 /* Top bar: the arena scoreboard. An unlit LED dot grid on the plate, a gold double rule along its foot (no
    multicolour strip), and a mark of two speech bubbles facing each other before the name. */
@@ -120,14 +147,14 @@ html, body { margin: 0; background: var(--as-bg); }
 .as-composer::before { top: 0; left: 0; background: linear-gradient(135deg, var(--mb-gold) 0 27px, transparent 27px); clip-path: polygon(0 18px, 18px 0, 34px 0, 34px 3px, 19px 3px, 3px 19px, 3px 34px, 0 34px); }
 .as-composer::after { right: 0; bottom: 0; background: var(--mb-gold); clip-path: polygon(100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 calc(100% - 3px), calc(100% - 19px) calc(100% - 3px), calc(100% - 3px) calc(100% - 19px), calc(100% - 3px) 0, 100% 0); }
 .as-field textarea, .as-field input { border-radius: 10px; }
-.as-button { border-radius: 2px; color: #241400; font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.as-button { border-radius: 2px; color: var(--mb-button-fg); font-family: var(--mb-plate-font); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .as-plain { border-radius: 8px; }
 .mb-callout { border-left: 4px solid var(--as-button); border-radius: 4px 12px 12px 4px; }
 
 /* Lanes: each model row carries its colour as a stripe, and its tick fills in that colour (dark tick, 7.5:1+). */
 .mb-lanes .as-list { border: 2px solid var(--as-line); border-radius: 12px; }
 .mb-lanes .as-row[data-lane] { box-shadow: inset 5px 0 0 var(--lane); }
-.as-check input:checked + span { border-color: var(--lane, var(--as-button)); background: var(--lane, var(--as-button)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120a18' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.as-check input:checked + span { border-color: var(--lane, var(--as-button)); background: var(--lane, var(--as-button)) var(--mb-tick) center / 16px no-repeat; }
 .mb-lane-text strong { font-family: var(--mb-plate-font); font-size: 17px; letter-spacing: .03em; }
 
 /* Signature: each answer opens with a scoreboard plate (lane colour on top, name in the plate face, time as a
