@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Chakra_Petch } from "next/font/google";
 import "./globals.css";
 import { SITE_URL, SOCIAL_CARD } from "@/lib/site";
 
-// The font variable sits on <html>: the App shell tokens live on :root and read it from there.
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// The font variables sit on <html>: the App shell tokens live on :root and read them from there.
+// Atkinson Hyperlegible Next carries prompts and answers; Chakra Petch, a squared scoreboard face, sets titles and lane plates.
+const bodySans = Atkinson_Hyperlegible_Next({ variable: "--font-mb-body", subsets: ["latin"] });
+const plate = Chakra_Petch({ variable: "--font-mb-plate", subsets: ["latin"], weight: ["600", "700"] });
 
 const title = "Model Bench | Compare AI responses";
 const description = "Send one prompt to configured AI models and read their responses side by side.";
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={geistSans.variable}>
+    <html lang="en" className={`${bodySans.variable} ${plate.variable}`}>
       <body>{children}</body>
     </html>
   );

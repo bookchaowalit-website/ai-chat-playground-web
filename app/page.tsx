@@ -259,7 +259,7 @@ export default function Home() {
                   const off = !isDemo && !model.configured;
                   const state = laneState(model);
                   return (
-                    <li className="as-row as-row-step" key={model.id} data-off={off ? "true" : undefined}>
+                    <li className="as-row as-row-step" key={model.id} data-off={off ? "true" : undefined} data-lane={model.id}>
                       <label className="as-step-label">
                         <span className="as-check">
                           <input type="checkbox" checked={selected.has(model.id)} disabled={off} onChange={() => toggle(model.id)} aria-describedby={!isDemo && model.problem ? "lane-problem-" + model.id : undefined} />
@@ -318,7 +318,7 @@ export default function Home() {
               {shown.map((result) => {
                 const tag = resultTag(result);
                 return (
-                  <li className="as-row mb-answer" key={result.modelId}>
+                  <li className="as-row mb-answer" key={result.modelId} data-lane={result.modelId}>
                     <header><h3>{result.label}</h3><Pill tone={tag.tone}>{tag.text}</Pill></header>
                     {result.error ? <p data-error="true">{result.error}</p> : <p>{result.text || "No text returned."}</p>}
                   </li>
