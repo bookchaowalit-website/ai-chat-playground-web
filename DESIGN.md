@@ -5,7 +5,7 @@
 **One line:** a dark plum arena where every model runs in its own coloured lane, answers come back as chat
 bubbles, and each lane is announced by a scoreboard plate.
 
-- **Fonts** (`next/font`, variables on `<html>`): Chakra Petch 600/700, a squared scoreboard face, for the brand,
+- **Fonts** (`app/fonts.ts`, variables on `<html>`): Chakra Petch 600/700, a squared scoreboard face, for the brand,
   the page and section titles, lane names and the plates; Atkinson Hyperlegible Next for prompts, answers and
   every other line you read. No Geist.
 - **Two themes, one arena.** The bench follows the system theme. Night (dark) is the plum arena below. Day (light)
@@ -72,6 +72,6 @@ text buttons and tall phone intro failed the design floor (review 2026-11-11).
 - Honesty: without the bench access key every lane is a labelled demo and no provider is called; with the key
   but no provider configured, the page says so instead of pretending.
 
-Floor: Geist via `next/font` (variable on `<html>`), text ≥ 12px, controls ≥ 44px, 4.5:1 text contrast in
+Floor: Geist via `app/fonts.ts` (variable on `<html>`), text ≥ 12px, controls ≥ 44px, 4.5:1 text contrast in
 light and dark (placeholders included), 3px focus ring, forced-colors support, no horizontal scroll at 320px.
 `/more-projects` redirects (308) to https://bookchaowalit.com/ and the footer links there.
