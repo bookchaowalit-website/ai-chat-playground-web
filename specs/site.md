@@ -23,8 +23,8 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 
 ### AC-03 Bad input
 
-- **Given / when:** The prompt is empty, only spaces or zero-width characters, or over 4,000 characters after trimming, or no known lane is picked.
-- **Then:** The server refuses the request. On the page, a prompt of only spaces or no picked lane disables Run and says why. Some other invisible characters, such as U+200E, are accepted.
+- **Given / when:** The prompt is empty, only spaces or invisible characters, or over 4,000 characters after trimming, or no known lane is picked.
+- **Then:** The server refuses the request. On the page, a prompt of only spaces or no picked lane disables Run and says why.
 - **Checked by:**
   - `tests/compare.test.ts`: "rejects missing, oversized, or malformed input"
   - `tests/compare.test.ts`: "rejects prompts made only of zero-width characters or a BOM"
@@ -74,7 +74,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-08 Server failure
 
 - **Given / when:** The server cannot be reached or refuses the run with its own JSON error, or a provider returns a long error.
-- **Then:** The page shows a readable message and Run can be pressed again. When the request for the model list fails, the page says so. A long provider error is shortened. A reply in another shape is not handled.
+- **Then:** The page shows a readable message and Run can be pressed again. When the request for the model list fails, the page says so. A long provider error is shortened. A reply in another shape counts as a failure too.
 - **Checked by:**
   - `e2e/chat.e2e.ts`: "a failing server gives a readable message, not a blank page"
   - `e2e/chat.e2e.ts`: "when the model list cannot be read the page says so"

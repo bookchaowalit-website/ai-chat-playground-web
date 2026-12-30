@@ -248,5 +248,13 @@ describe("live bench", () => {
     host.remove();
     await mount(() => Promise.reject(new Error("offline")));
     expect($("[role=alert]")!.textContent).toContain("could not be read");
+    act(() => root.unmount());
+    host.remove();
+    for (const wrong of [{ message: "not a catalogue" }, { models: [null] }]) {
+      await mount(() => json(wrong));
+      expect($("[role=alert]")!.textContent).toContain("could not be read");
+      act(() => root.unmount());
+      host.remove();
+    }
   });
 });

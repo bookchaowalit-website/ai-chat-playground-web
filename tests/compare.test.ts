@@ -97,6 +97,11 @@ describe("prompt edge cases", () => {
     assert.deepEqual(result, { ok: false, error: "prompt is required" });
   });
 
+  it("rejects a prompt made only of direction marks, and keeps text that carries one", () => {
+    assert.equal(validateCompareRequest({ prompt: "\u200E\u200F\u2066", modelIds: ["a"] }, known).ok, false);
+    assert.equal(validateCompareRequest({ prompt: "\u200Ehi", modelIds: ["a"] }, known).ok, true);
+  });
+
   it("applies the length limit to the trimmed prompt that is actually sent", () => {
     const padded = `  ${"x".repeat(MAX_PROMPT_CHARS)}\n\n`;
     const result = validateCompareRequest({ prompt: padded, modelIds: ["a"] }, known);
