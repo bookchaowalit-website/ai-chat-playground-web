@@ -74,7 +74,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-08 Server failure
 
 - **Given / when:** The server cannot be reached or refuses the run with its own JSON error, or a provider returns a long error.
-- **Then:** The page shows a readable message and Run can be pressed again. An unreadable model list is said on the page. A long provider error is shortened. A reply in another shape is not handled.
+- **Then:** The page shows a readable message and Run can be pressed again. When the request for the model list fails, the page says so. A long provider error is shortened. A reply in another shape is not handled.
 - **Checked by:**
   - `e2e/chat.e2e.ts`: "a failing server gives a readable message, not a blank page"
   - `e2e/chat.e2e.ts`: "when the model list cannot be read the page says so"
@@ -100,7 +100,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-11 Error reports
 
 - **Given / when:** Something fails in the browser or on the server.
-- **Then:** With no Sentry address nothing is sent. User, request data, breadcrumbs and extra context are removed from each error, and query strings of addresses in its text are cut. Free text is not searched for personal data. The SDK's own session and delivery reports do not pass this filter.
+- **Then:** With no Sentry address nothing is sent. User, request data, breadcrumbs and extra context are removed from each error, and query strings of addresses in its text are cut, but not inside structured log parameters. Free text is not searched for personal data. The SDK's own session and delivery reports do not pass this filter.
 - **Checked by:**
   - `tests/sentry.test.ts`: "Sentry stays disabled when no DSN is configured"
   - `tests/sentry.test.ts`: "scrubEvent drops request data, user, breadcrumbs and extra context"
@@ -110,7 +110,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-12 Keyboard
 
 - **Given / when:** A user works with the keyboard.
-- **Then:** With a lane focused, Space switches it on; with Run comparison focused, Enter runs it.
+- **Then:** With a lane focused, Space switches it on or off; with Run comparison focused, Enter runs it.
 - **Checked by:**
   - `e2e/chat.e2e.ts`: "Run says why it cannot run, and the keyboard alone runs it"
 - **Not caught by a test:** the Tab order, and where focus goes after Try the sample prompt (a known limit in `PRODUCT.md`).
