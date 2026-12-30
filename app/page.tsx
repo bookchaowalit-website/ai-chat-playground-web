@@ -2,7 +2,7 @@
 
 import { type CSSProperties, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AppFoot, AppTop, Pill, type Tone } from "@/components/app-shell";
-import { MAX_PROMPT_CHARS, hasVisibleText } from "@/lib/compare";
+import { MAX_PROMPT_CHARS, hasVisibleText, isObjectList } from "@/lib/compare";
 import { SAMPLE_PROMPT, SAMPLE_RESULTS } from "@/lib/demo";
 
 interface ModelStatus {
@@ -92,6 +92,8 @@ export default function Home() {
     try {
       const response = await fetch("/api/compare", { headers: authHeaders(key), cache: "no-store" });
       const data: { mode?: AccessMode; models: ModelStatus[] } = await response.json();
+      // An error page or another service's JSON is not a catalogue: say so instead of failing while drawing.
+      if (!isObjectList(data?.models)) throw new Error("not a catalogue");
       const nextMode = data.mode === "live" ? "live" : "demo";
       if (request !== catalogRequest.current) return "stale";
       setModels(data.models);
@@ -171,9 +173,10 @@ export default function Home() {
         headers: { "Content-Type": "application/json", ...authHeaders(isDemo ? "" : accessKey) },
         body: JSON.stringify({ prompt: text, modelIds: [...selected] }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "The comparison could not be completed.");
-      setResults(data.results ?? []);
+      // A gateway may answer with an HTML page; its parser error means nothing to a reader.
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !isObjectList(data?.results)) throw new Error(data?.error || "The comparison could not be completed.");
+      setResults(data.results);
     } catch (compareError) {
       setError(compareError instanceof Error ? compareError.message : "The comparison could not be completed.");
     } finally {

@@ -7,12 +7,17 @@ export const MAX_ERROR_CHARS = 300;
 
 /**
  * True when the text has something other than whitespace or invisible
- * characters (zero-width space/joiners, word joiner, BOM, soft hyphen), which
+ * characters that Unicode says to draw as nothing (zero-width space/joiners, direction marks, BOM, soft hyphen), which
  * `String.prototype.trim` keeps. An invisible-only prompt would otherwise be
  * sent to every provider and spend credit on an empty question.
  */
 export function hasVisibleText(text: string): boolean {
-  return text.replace(/[\s\u200B-\u200D\u2060\uFEFF\u00AD]/g, "") !== "";
+  return text.replace(/[\s\p{Default_Ignorable_Code_Point}]/gu, "") !== "";
+}
+
+/** True for a list with only objects in it: what the page needs before it draws a reply. */
+export function isObjectList(value: unknown): boolean {
+  return Array.isArray(value) && value.every((item) => typeof item === "object" && item !== null);
 }
 
 export type CompareRequest = { prompt: string; modelIds: string[] };
