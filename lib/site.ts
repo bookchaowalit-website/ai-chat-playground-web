@@ -15,3 +15,6 @@ export function isShareableOrigin(url: string): boolean {
 export const SOCIAL_CARD = isShareableOrigin(SITE_URL)
   ? { openGraph: { images: [OG_IMAGE] }, twitter: { card: "summary_large_image" as const, images: [OG_IMAGE.url] } }
   : { openGraph: {}, twitter: { card: "summary" as const } };
+
+/** Public repository, linked from the footer. */
+export const SOURCE_URL = "https://github.com/bookchaowalit-website/ai-chat-playground-web";

@@ -27,6 +27,12 @@ provider is called. If `COMPARE_ACCESS_TOKEN` is unset or shorter than 24
 characters, live mode is off for everyone (fail closed). Generate one with
 `openssl rand -base64 32` and keep it in Infisical.
 
+### Demo case (`/demo`)
+
+One sample prompt run in demo mode: a screen capture, the steps to repeat it, and how demo mode differs from live
+providers. It reports no live provider result. When the demo text (`lib/demo.ts`) or the answer lanes change, take the
+captures again from a running build: `node e2e/capture-demo.mjs http://localhost:3000`.
+
 `NEXT_PUBLIC_SITE_URL` overrides the canonical origin used in metadata,
 `robots.txt`, and `sitemap.xml`.
 

@@ -72,6 +72,10 @@ text buttons and tall phone intro failed the design floor (review 2026-11-11).
 - Honesty: without the bench access key every lane is a labelled demo and no provider is called; with the key
   but no provider configured, the page says so instead of pretending.
 
+- Demo case (`/demo`, 2027-01-02): the same reading column; only the capture uses the full width on desktop. Phones get
+  their own capture of the stacked lanes, so its text stays readable. The captures are always the night theme, with an
+  edge. Demo mode and live providers are two cards with the same five facts, not a wide table.
+
 Floor: Geist via `app/fonts.ts` (variable on `<html>`), text ≥ 12px, controls ≥ 44px, 4.5:1 text contrast in
 light and dark (placeholders included), 3px focus ring, forced-colors support, no horizontal scroll at 320px.
 `/more-projects` redirects (308) to https://bookchaowalit.com/ and the footer links there.

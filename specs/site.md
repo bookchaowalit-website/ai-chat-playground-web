@@ -115,6 +115,15 @@ code and tests already hold; it adds no new promise. A named test checks the mai
   - `e2e/chat.e2e.ts`: "Run says why it cannot run, and the keyboard alone runs it"
 - **Not caught by a test:** the Tab order, and where focus goes after Try the sample prompt (a known limit in `PRODUCT.md`).
 
+### AC-13 Demo case page
+
+- **Given / when:** A visitor opens `/demo`, directly or from the link on `/`.
+- **Then:** The page shows a screen capture of one demo run of the sample prompt, the steps to repeat it, the exact texts to expect, how demo mode differs from live providers, and what the sample does not show. Following the steps gives the listed texts and sends nothing outside this app. It states no result of a live provider.
+- **Checked by:**
+  - `e2e/chat.e2e.ts`: "the demo case page shows its capture, and its steps give the answers it lists with no call outside this app"
+  - `tests/demo-case.test.tsx`: "keeps the captures in step with what demo mode returns"
+  - `tests/demo-case.test.tsx`: "gives a request that the demo handler answers with the listed texts, without calling a model"
+
 ## Done when
 
 1. `npm run lint`, `npm run typecheck` and `npm test` pass, and so does CI on the pull request.

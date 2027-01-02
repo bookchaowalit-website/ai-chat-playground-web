@@ -33,6 +33,34 @@ test("first visit shows the sample, and a demo run answers every lane without ca
   await expect(page.locator('[data-lane="anthropic"].mb-answer')).toHaveCount(0);
 });
 
+test("the demo case page shows its capture, and its steps give the answers it lists with no call outside this app", async ({
+  page,
+  baseURL,
+}) => {
+  const outside: string[] = [];
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url()) && !request.url().startsWith(baseURL!)) outside.push(request.url());
+  });
+  await open(page);
+  await page.getByRole("link", { name: "See the demo case and its limits" }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+  const capture = page.getByRole("img", { name: /says that no model was called/ });
+  await expect(capture).toBeVisible();
+  await expect
+    .poll(() => capture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+  await expect(page.getByText("Not run for this page")).toBeVisible();
+  const expected = await page.locator("[data-expected]").allTextContents();
+  expect(expected).toHaveLength(3);
+
+  await page.getByRole("link", { name: "Open the bench" }).first().click();
+  await expect(page.getByRole("checkbox", { name: /OpenAI/ })).toBeChecked();
+  await run(page).click();
+  await expect(page.getByText("3 returned")).toBeVisible();
+  expect(await answers(page).locator("p").allTextContents()).toEqual(expected);
+  expect(outside).toEqual([]);
+});
+
 test("Run says why it cannot run, and the keyboard alone runs it", async ({ page }) => {
   await open(page);
   await prompt(page).fill("   ");

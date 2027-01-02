@@ -1,9 +1,11 @@
 "use client";
 
 import { type CSSProperties, FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AppFoot, AppTop, Pill, type Tone } from "@/components/app-shell";
 import { MAX_PROMPT_CHARS, hasVisibleText, isObjectList } from "@/lib/compare";
 import { SAMPLE_PROMPT, SAMPLE_RESULTS } from "@/lib/demo";
+import { SOURCE_URL } from "@/lib/site";
 
 interface ModelStatus {
   id: string;
@@ -55,8 +57,6 @@ interface CompareResult {
   error?: string;
   ms?: number;
 }
-
-const SOURCE = "https://github.com/bookchaowalit-website/ai-chat-playground-web";
 
 function resultTag(result: CompareResult): { tone: Tone; text: string } {
   if (result.error) return { tone: "red", text: "Error" };
@@ -230,6 +230,7 @@ export default function Home() {
           <h1>Compare the same thought across the stack.</h1>
           <p>A small, honest bench for seeing how configured models read one prompt. Each answer gets its own lane.</p>
           <Pill tone={isDemo ? "amber" : anyConfigured ? "green" : "grey"}>{isDemo ? "Demo mode" : anyConfigured ? "Live lanes open" : "No provider configured"}</Pill>
+          <div><Link className="as-plain mb-demo-link" href="/demo">See the demo case and its limits</Link></div>
         </div>
 
         <section className="as-composer mb-panel" aria-labelledby="bench-heading">
@@ -333,7 +334,7 @@ export default function Home() {
 
         <p className="as-note">Model comparison is a reading aid, not a benchmark claim. Provider keys stay on the server; a live run sends your prompt to each selected model’s provider and shows its answer here.</p>
       </main>
-      <AppFoot source={SOURCE} />
+      <AppFoot source={SOURCE_URL} />
     </div>
   );
 }

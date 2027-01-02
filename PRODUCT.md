@@ -25,6 +25,8 @@ answered by different providers.
 4. `/api/mcp` answers JSON-RPC with one read-only tool, `list_models` (lane status); it cannot run prompts.
 5. Front-end and server errors go to Sentry (errors only; request data including prompts and the access header, user,
    breadcrumbs, extra context and stack frame variables stripped) when `NEXT_PUBLIC_SENTRY_DSN` is set.
+6. `/demo` shows one captured demo mode run of the sample prompt, the steps to repeat it, and the differences between
+   demo mode and live providers. No live provider call was made for it, so it gives no quality, speed or cost result.
 
 ## What does not work (and must not be claimed)
 
