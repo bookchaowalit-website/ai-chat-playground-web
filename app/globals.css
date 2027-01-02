@@ -201,3 +201,24 @@ html, body { margin: 0; background: var(--as-bg); }
   .as-brand::before { width: 32px; height: 22px; }
   .as-top nav a { padding: 0 10px; }
 }
+
+/* Demo case page (/demo): one captured demo run, how to repeat it, and demo mode against live providers. */
+.as-intro .mb-demo-open { margin-top: 16px; }
+.mb-demo-link { margin: 4px 0 0 -12px; }
+.mb-demo-prompt { margin: 0 0 12px; padding: 12px 14px; border-left: 4px solid var(--as-button); background: var(--as-surface); font-size: 17px; line-height: 1.5; }
+.mb-demo-prompt span { display: block; color: var(--as-muted); font-size: 14px; font-weight: 600; }
+.mb-demo-shot { margin: 0; }
+/* The capture is always the night theme, so it gets its own edge on the pale day page. */
+.mb-demo-shot img { display: block; width: 100%; height: auto; border: 2px solid var(--as-line); }
+.mb-demo-shot figcaption { margin-top: 8px; color: var(--as-muted); font-size: 14px; line-height: 1.5; }
+.mb-page .as-prose { font-size: 17px; }
+.mb-page .as-prose a { color: var(--as-accent); text-decoration: underline; text-underline-offset: 3px; }
+.mb-page .as-prose code { font-size: 15px; }
+.mb-demo-code { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--as-line); background: var(--as-surface); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mb-demo-modes { display: grid; gap: 16px; }
+.mb-demo-mode { padding: 16px; border: 2px solid var(--as-line); border-radius: 12px; background: var(--as-surface); }
+.mb-demo-mode h3 { margin: 0 0 8px; font-family: var(--mb-plate-font); font-size: 18px; font-weight: 700; }
+.mb-demo-mode dl { display: grid; gap: 12px; margin: 16px 0 0; }
+.mb-demo-mode dt { color: var(--as-muted); font-size: 14px; font-weight: 600; }
+.mb-demo-mode dd { margin: 2px 0 0; font-size: 16px; line-height: 1.5; }
+@media (min-width: 640px) { .mb-demo-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
